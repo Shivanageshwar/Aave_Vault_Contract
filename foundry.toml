@@ -1,0 +1,18 @@
+[profile.project]
+name = "yield-donation-vault"
+version = "0.8.26"
+src = "src"
+
+[profile.default]
+remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
+
+[profile.dev]
+abi = true
+debug = true
+
+[profile.release]
+abi = true
+optimizer = true
+optimizer-runs = 200
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
