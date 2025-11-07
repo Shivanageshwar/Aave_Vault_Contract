@@ -24,12 +24,7 @@ contract AaveStrategy is ReentrancyGuard {
     uint256 public totalInvested;
     uint256 public totalWithdrawn;
 
-    constructor(
-        address _pool,
-        address _weth,
-        address _aToken,
-        address _donationAddress
-    ) {
+    constructor(address _pool, address _weth, address _aToken, address _donationAddress) {
         if (_donationAddress == address(0)) {
             revert DonationAddressCannotBeZero();
         }
@@ -70,11 +65,7 @@ contract AaveStrategy is ReentrancyGuard {
         uint256 currentBalance = aToken.balanceOf(address(this));
         if (currentBalance > totalInvested) {
             uint256 yield = currentBalance - totalInvested;
-            uint256 withdrawn = pool.withdraw(
-                address(weth),
-                yield,
-                address(this)
-            );
+            uint256 withdrawn = pool.withdraw(address(weth), yield, address(this));
             if (!weth.transfer(donationAddress, withdrawn)) {
                 revert TransferFailed();
             }

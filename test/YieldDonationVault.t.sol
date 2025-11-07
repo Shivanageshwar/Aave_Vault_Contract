@@ -21,12 +21,7 @@ contract YieldDonationVaultTest is Test {
         aavePool = address(new MockAavePool(aToken));
         MockWETH(weth).setBalance(aavePool, 100 ether); // Give pool WETH balance for withdrawals
         strategy = new AaveStrategy(aavePool, weth, aToken, donationAddress);
-        vault = new YieldDonationVault(
-            weth,
-            strategy,
-            "Yield Donation Vault",
-            "YDV"
-        );
+        vault = new YieldDonationVault(weth, strategy, "Yield Donation Vault", "YDV");
     }
 
     function testDeposit() public {
@@ -77,20 +72,12 @@ contract YieldDonationVaultTest is Test {
     }
 
     function testInvestZero() public {
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                AaveStrategy.AmountMustBeGreaterThanZero.selector
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(AaveStrategy.AmountMustBeGreaterThanZero.selector));
         strategy.invest(0);
     }
 
     function testWithdrawTooMuch() public {
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                AaveStrategy.InsufficientInvestedAmount.selector
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(AaveStrategy.InsufficientInvestedAmount.selector));
         strategy.withdraw(1 ether);
     }
 
@@ -104,9 +91,7 @@ contract YieldDonationVaultTest is Test {
     }
 
     function testDepositETHZero() public {
-        vm.expectRevert(
-            abi.encodeWithSelector(YieldDonationVault.MustSendETH.selector)
-        );
+        vm.expectRevert(abi.encodeWithSelector(YieldDonationVault.MustSendETH.selector));
         vault.depositETH();
     }
 
@@ -117,7 +102,7 @@ contract YieldDonationVaultTest is Test {
         uint256 assetsBefore = vault.totalAssets();
 
         // Send ETH directly to vault, triggering receive()
-        (bool success, ) = payable(address(vault)).call{value: amount}("");
+        (bool success,) = payable(address(vault)).call{value: amount}("");
         require(success, "ETH transfer failed");
 
         uint256 sharesAfter = vault.balanceOf(address(this));
@@ -136,20 +121,12 @@ contract YieldDonationVaultTest is Test {
         // Set withdraw to return less than requested
         MockAavePool(aavePool).setWithdrawReturnFactor(9); // 90% return
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                YieldDonationVault.WithdrawalAmountMismatch.selector
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(YieldDonationVault.WithdrawalAmountMismatch.selector));
         vault.withdraw(amount, address(this), address(this));
     }
 
     function testAaveStrategyConstructorZeroDonation() public {
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                AaveStrategy.DonationAddressCannotBeZero.selector
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(AaveStrategy.DonationAddressCannotBeZero.selector));
         new AaveStrategy(aavePool, weth, aToken, address(0));
     }
 
@@ -169,10 +146,7 @@ contract YieldDonationVaultTest is Test {
         assertEq(vault.totalAssets(), assetsBefore + amount);
     }
 
-    function testFuzzWithdraw(
-        uint256 depositAmount,
-        uint256 withdrawAmount
-    ) public {
+    function testFuzzWithdraw(uint256 depositAmount, uint256 withdrawAmount) public {
         depositAmount = bound(depositAmount, 1, 100 ether);
         withdrawAmount = bound(withdrawAmount, 1, depositAmount);
 
@@ -186,15 +160,9 @@ contract YieldDonationVaultTest is Test {
 
         vault.withdraw(withdrawAmount, address(this), address(this));
 
-        assertEq(
-            vault.balanceOf(address(this)),
-            sharesBefore - vault.previewWithdraw(withdrawAmount)
-        );
+        assertEq(vault.balanceOf(address(this)), sharesBefore - vault.previewWithdraw(withdrawAmount));
         assertEq(vault.totalAssets(), assetsBefore - withdrawAmount);
-        assertEq(
-            IERC20(weth).balanceOf(address(this)),
-            wethBefore + withdrawAmount
-        );
+        assertEq(IERC20(weth).balanceOf(address(this)), wethBefore + withdrawAmount);
     }
 
     function testFuzzDepositETH(uint256 amount) public {
@@ -211,10 +179,7 @@ contract YieldDonationVaultTest is Test {
         assertEq(vault.totalAssets(), assetsBefore + amount);
     }
 
-    function testFuzzHarvest(
-        uint256 depositAmount,
-        uint256 yieldAmount
-    ) public {
+    function testFuzzHarvest(uint256 depositAmount, uint256 yieldAmount) public {
         depositAmount = bound(depositAmount, 1, 100 ether);
         yieldAmount = bound(yieldAmount, 0, 10 ether);
 
@@ -284,11 +249,7 @@ contract MockWETH is IWETH {
         return true;
     }
 
-    function transferFrom(
-        address from,
-        address to,
-        uint256 value
-    ) external returns (bool) {
+    function transferFrom(address from, address to, uint256 value) external returns (bool) {
         if (transferFail) return false;
         require(balances[from] >= value);
         balances[from] -= value;
@@ -329,21 +290,12 @@ contract MockAavePool {
         withdrawReturnFactor = factor;
     }
 
-    function supply(
-        address /*asset*/,
-        uint256 amount,
-        address onBehalfOf,
-        uint16
-    ) external {
+    function supply(address, /*asset*/ uint256 amount, address onBehalfOf, uint16) external {
         // Mock supply: mint aToken to onBehalfOf
         MockAToken(aToken).mint(onBehalfOf, amount);
     }
 
-    function withdraw(
-        address asset,
-        uint256 amount,
-        address to
-    ) external returns (uint256) {
+    function withdraw(address asset, uint256 amount, address to) external returns (uint256) {
         uint256 amountToReturn = (amount * withdrawReturnFactor) / 1;
         MockWETH(payable(asset)).transfer(to, amountToReturn);
         // Burn aToken from msg.sender
@@ -375,11 +327,7 @@ contract MockAToken is IERC20 {
         return true;
     }
 
-    function transferFrom(
-        address,
-        address,
-        uint256
-    ) external pure returns (bool) {
+    function transferFrom(address, address, uint256) external pure returns (bool) {
         return true;
     }
 

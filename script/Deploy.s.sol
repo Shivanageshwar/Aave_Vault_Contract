@@ -15,12 +15,7 @@ contract Deploy is Script {
         address aToken = 0x4d5F47FA6A74757f35C14fD3a6Ef8E3C9BC514E8; // aWETH on mainnet
         address donationAddress = 0x1234567890123456789012345678901234567890; // Example donation address
 
-        AaveStrategy strategy = new AaveStrategy(
-            aavePool,
-            weth,
-            aToken,
-            donationAddress
-        );
+        AaveStrategy strategy = new AaveStrategy(aavePool, weth, aToken, donationAddress);
         new YieldDonationVault(weth, strategy, "Yield Donation Vault", "YDV");
 
         vm.stopBroadcast();

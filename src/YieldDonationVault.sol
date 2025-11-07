@@ -19,12 +19,10 @@ contract YieldDonationVault is ERC4626, ReentrancyGuard {
     AaveStrategy public immutable strategy;
     IWETH public immutable weth;
 
-    constructor(
-        address _weth,
-        AaveStrategy _strategy,
-        string memory name_,
-        string memory symbol_
-    ) ERC20(name_, symbol_) ERC4626(IERC20(_weth)) {
+    constructor(address _weth, AaveStrategy _strategy, string memory name_, string memory symbol_)
+        ERC20(name_, symbol_)
+        ERC4626(IERC20(_weth))
+    {
         weth = IWETH(_weth);
         strategy = _strategy;
     }
@@ -33,12 +31,11 @@ contract YieldDonationVault is ERC4626, ReentrancyGuard {
         return strategy.totalAssets();
     }
 
-    function _deposit(
-        address caller,
-        address receiver,
-        uint256 assets,
-        uint256 shares
-    ) internal override nonReentrant {
+    function _deposit(address caller, address receiver, uint256 assets, uint256 shares)
+        internal
+        override
+        nonReentrant
+    {
         if (caller != address(this)) {
             // Transfer assets to vault first
             IERC20(asset()).safeTransferFrom(caller, address(this), assets);
@@ -53,13 +50,11 @@ contract YieldDonationVault is ERC4626, ReentrancyGuard {
         strategy.invest(assets);
     }
 
-    function _withdraw(
-        address /*caller*/,
-        address receiver,
-        address owner,
-        uint256 assets,
-        uint256 shares
-    ) internal override nonReentrant {
+    function _withdraw(address, /*caller*/ address receiver, address owner, uint256 assets, uint256 shares)
+        internal
+        override
+        nonReentrant
+    {
         // Burn shares
         _burn(owner, shares);
 
